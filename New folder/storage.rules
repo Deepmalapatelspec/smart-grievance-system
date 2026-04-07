@@ -1,0 +1,13 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /complaints/{userId}/{allPaths=**} {
+      // Only the uploading student can write
+      allow write: if request.auth != null && request.auth.uid == userId
+                   && request.resource.size < 50 * 1024 * 1024; // max 50MB per file
+
+      // Authenticated users can read (admin + student)
+      allow read: if request.auth != null;
+    }
+  }
+}
